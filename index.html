@@ -46,42 +46,8 @@ const projects=[
  {title:'Black granite arch detailing',category:'Temple & granite',file:'temple-black-arch.jpg'},
  {title:'Marble arch and granite border',category:'Temple & granite',file:'temple-marble-arch.jpg'},
  {title:'Black and white granite shrine',category:'Temple & granite',file:'temple-black-white.jpg'},
- {title:'Kitchen granite platform',category:'Kitchen',file:'kitchen-granite-work.jpg'},
- {title:'Glossy floor tile fitting',category:'Floor tiles',file:'floor-tile-fitting.jpg'},
- {title:'Granite staircase finishing',category:'Staircase',file:'granite-staircase.jpg'},
- {title:'Exterior elevation tile work',category:'Exterior',file:'exterior-tile-work.jpg'}
-];
-function renderGallery(filter='All'){
- const list=filter==='All'?projects:projects.filter(p=>p.category===filter);
- document.getElementById('galleryGrid').innerHTML=list.map(p=>`<button class="gallery-card" type="button" data-file="${p.file}" data-title="${p.title}"><img src="assets/gallery/${p.file}" alt="${p.title}" loading="lazy"><span class="gallery-caption"><strong>${p.title}</strong><small>${p.category} · View photo ↗</small></span></button>`).join('')||'<div class="gallery-empty">No photos in this category yet.</div>';
- document.querySelectorAll('.gallery-card').forEach(card=>card.addEventListener('click',()=>openPhoto(card.dataset.file,card.dataset.title)));
-}
-function openPhoto(file,title){document.getElementById('lightboxImage').src='assets/gallery/'+file;document.getElementById('lightboxImage').alt=title;document.getElementById('lightboxTitle').textContent=title;document.getElementById('lightbox').classList.add('open')}
-function closePhoto(){document.getElementById('lightbox').classList.remove('open');document.getElementById('lightboxImage').src=''}
-document.getElementById('galleryFilters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;document.querySelectorAll('.filter-btn').forEach(x=>x.classList.toggle('active',x===b));renderGallery(b.dataset.filter)});
-document.getElementById('lightboxClose').onclick=closePhoto;document.getElementById('lightbox').addEventListener('click',e=>{if(e.target.id==='lightbox')closePhoto()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closePhoto()});
+document.getElementById('areaText').textContent=area.toFixed(2)+' sq.ft. - Rate not available for automatic calculation';
 
-const defaults=[
- {name:'Floor tile fitting',rate:20,unit:'sq.ft.'},
- {name:'Wall tile fitting',rate:20,unit:'sq.ft.'},
- {name:'Bathroom tile fitting',rate:20,unit:'sq.ft.'},
- {name:'Kitchen tile fitting',rate:20,unit:'sq.ft.'},
- {name:'Granite fitting',rate:30,unit:'sq.ft.'},
- {name:'Staircase granite work',rate:150,unit:'sq.ft.'}
-];
-const savedRates=JSON.parse(localStorage.getItem('mtc_rates')||'null');
-let rates=savedRates ? defaults.map(d=>{const old=savedRates.find(x=>x.name.toLowerCase()===d.name.toLowerCase() || (d.name==='Staircase granite work' && x.name.toLowerCase()==='staircase work'));return old && old.rate!==null ? {...d,...old,name:d.name} : d;}) : defaults;
-const money=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
-function persist(){localStorage.setItem('mtc_rates',JSON.stringify(rates));render()}
-function render(){
- document.getElementById('rateList').innerHTML=rates.map((r,i)=>`<div class="rate-row"><div><div class="rate-name">${escapeHtml(r.name)}</div><div class="rate-unit">Rate ${r.rate===null?'not published':'per '+escapeHtml(r.unit)}</div></div><div class="rate-value">${r.rate===null?'Contact for rate':money(r.rate)+' / '+escapeHtml(r.unit)}</div></div>`).join('');
- document.getElementById('serviceSelect').innerHTML=rates.map((r,i)=>`<option value="${i}">${escapeHtml(r.name)}</option>`).join('');
- document.getElementById('adminRows').innerHTML=rates.map((r,i)=>`<div class="rate-row"><div><div class="rate-name">${escapeHtml(r.name)}</div><div class="rate-unit">${r.rate===null?'No rate set':money(r.rate)+' / '+escapeHtml(r.unit)}</div></div><button class="mini" onclick="removeRate(${i})" aria-label="Remove ${escapeHtml(r.name)}">Remove</button></div>`).join('');
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function toast(s){const t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
-function removeRate(i){rates.splice(i,1);persist();toast('Service removed')}
-document.getElementById('saveRate').onclick=()=>{const name=document.getElementById('newName').value.trim(),rate=document.getElementById('newRate').value,unit=document.getElementById('newUnit').value;if(!name||rate===''){toast('Enter service name and rate');return}const existing=rates.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());const item={name,rate:Number(rate),unit};if(existing>=0)rates[existing]=item;else rates.push(item);persist();document.getElementById('newName').value='';document.getElementById('newRate').value='';toast('Rate saved on this device')};
 document.getElementById('calculate').onclick=()=>{const r=rates[Number(document.getElementById('serviceSelect').value)],l=Number(document.getElementById('length').value),w=Number(document.getElementById('width').value);if(!(l>0&&w>0)){toast('Enter valid length and width');return}const area=l*w;if(r.rate===null||r.unit!=='sq.ft.'){document.getElementById('total').textContent='Ask for rate';document.getElementById('areaText').textContent=area.toFixed(2)+' sq.ft. · Rate not available for automatic calculation';return}document.getElementById('total').textContent=money(area*r.rate);document.getElementById('areaText').textContent=area.toFixed(2)+' sq.ft. × '+money(r.rate)+' per sq.ft. · Labour estimate only'};
 document.getElementById('menuBtn').onclick=()=>document.getElementById('navlinks').classList.toggle('show');document.querySelectorAll('.navlinks a').forEach(a=>a.onclick=()=>document.getElementById('navlinks').classList.remove('show'));document.getElementById('year').textContent=new Date().getFullYear();render();renderGallery();
 </script>
